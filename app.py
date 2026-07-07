@@ -1,6 +1,7 @@
 from flask import Flask, flash, redirect, render_template, request, url_for, session
 from database import db
-from models import User
+from models import User, Trek
+from datetime import datetime
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///trekking.db'
@@ -19,7 +20,7 @@ def register_user():
         email = request.form.get("email")
         password = request.form.get("password")
         confirm_password = request.form.get("cpassword")
-        role = "trekker" 
+        role = request.form.get("role") 
 
         if User.query.filter_by(email=email).first():
             flash("Email already exists. Please use a different email.")
@@ -28,6 +29,11 @@ def register_user():
         if password != confirm_password:
             flash("Passwords do not match. Please try again.")
             return redirect(url_for("register_user"))
+        
+        if role is "staff":
+            flash("Wait until admin approves your account.")
+            new_user = User(username=username, email=email, password=password, role=role, is_blacklist=False, is_approved=False)
+            return redirect(url_for("loginr"))
 
         new_user = User(username=username, email=email, password=password, role=role, is_blacklist=False, is_approved=True)
 
@@ -44,7 +50,7 @@ def login():
         email = request.form.get("email")
         password = request.form.get("password")
 
-        user = User.query.get(session["user_id"])
+        user = User.query.filter_by(email=email).first()
 
         if user and user.password == password:
             if user.is_blacklist:
@@ -71,6 +77,38 @@ def logout():
     flash("You have been logged out.")
     return redirect(url_for("login"))
 
+@app.route("/admin/create_trek", methods=["GET", "POST"])
+def create_trek():
+    if request.method == "POST":
+        trek_name = request.form.get("trek_name")
+        location = request.form.get("location")
+        difficulty = request.form.get("difficulty")
+        duration = request.form.get("duration")
+        available_slots = request.form.get("available_slots")
+        assigned_staff_id = request.form.get("assigned_staff_id")
+        status = request.form.get("status")
+        start_date = datetime.strptime(request.form.get("start_date"),"%Y-%m-%d").date()
+        end_date = datetime.strptime(request.form.get("end_date"),"%Y-%m-%d").date()
+
+        new_trek = Trek(
+            trek_name=trek_name,
+            location=location,
+            difficulty=difficulty,
+            duration=duration,
+            available_slots=available_slots,
+            assigned_staff_id=assigned_staff_id,
+            status=status,
+            start_date=start_date,
+            end_date=end_date
+        )
+
+        db.session.add(new_trek)
+        db.session.commit()
+
+        flash("Trek created successfully!")
+        return redirect(url_for("view_trek_list"))
+    return render_template("admin/create_trek.html")
+
 @app.route("/dashboard")
 def dashboard():
     if "email" not in session:
@@ -94,6 +132,11 @@ def dashboard():
     else:
         flash("Access denied. You do not have permission to view this page.")
         return redirect(url_for("login"))
+
+@app.route("/admin/trek_list")
+def view_trek_list():
+    treks = Trek.query.all()
+    return render_template("admin/trek_list.html", treks=treks)
 
 if __name__ == "__main__":
     with app.app_context():

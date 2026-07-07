@@ -1,0 +1,31 @@
+<body>
+    <h2>All treks</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Trek Name</th>
+                <th>Location</th>
+                <th>Duration (in days)</th>
+                <th>Difficulty Level</th>
+                <th>Available Slots</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+                <th>Assigned Staff ID</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for trek in treks %}
+            <tr>
+                <td>{{ trek.trek_name }}</td>
+                <td>{{ trek.location }}</td>
+                <td>{{ trek.duration }}</td>
+                <td>{{ trek.difficulty }}</td>
+                <td>{{ trek.available_slots }}</td>
+                <td>{{ trek.start_date }}</td>
+                <td>{{ trek.end_date }}</td>
+                <td>{{ trek.assigned_staff_id }}</td>
+                <td>{{ trek.status }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>

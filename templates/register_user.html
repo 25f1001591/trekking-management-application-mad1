@@ -38,6 +38,21 @@
         </div>
 
         <br>
+
+        <div>
+            <label for="role">Role</label><br>
+            <select id="role" name="role" required>
+                <option value="">Select Role</option>
+                <option value="trekker">Trekker</option>
+                <option value="staff">Staff</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+
+            </select>
+        </div>
+
+        <br>
         {% with messages = get_flashed_messages(with_categories=True) %}
         {% if messages %}
             {% for category, message in messages %}

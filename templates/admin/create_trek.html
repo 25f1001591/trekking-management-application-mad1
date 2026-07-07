@@ -1,0 +1,99 @@
+<body>
+    <h2>Create a Trek</h2>
+
+    <form action="/admin/create_trek" method="POST">
+
+        <div>
+            <label for="trek_name">Trek Name:</label><br>
+            <input type="text" id="trek_name" name="trek_name" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="location">Location:</label><br>
+            <input type="text" id="location" name="location" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="duration">Duration (in days):</label><br>
+            <input type="number" id="duration" name="duration" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="difficulty">Difficulty Level:</label><br>
+            <select id="difficulty" name="difficulty" required>
+                <option value="">Select Difficulty</option>
+                <option value="Easy">Easy</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Hard">Hard</option>
+            </select>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="available_slots">Available Slots:</label><br>
+            <input type="number" id="available_slots" name="available_slots" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="start_date">Start Date:</label><br>
+            <input type="date" id="start_date" name="start_date" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="end_date">End Date:</label><br>
+            <input type="date" id="end_date" name="end_date" required>
+        </div>
+
+        <br>
+        <div>
+            <label for="assigned_staff_id">Assigned staff Id:</label><br>
+            <input type="text" id="assigned_staff_id" name="assigned_staff_id">
+            <select id="assigned_staff_id" name="assigned_staff_id">
+                <option value="">Select Staff</option>
+                {% for staff in staff_members %}
+                    <option value="{{ staff.id }}">{{ staff.username }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <br>
+
+        <div>
+            <label for="status">Status:</label><br>
+            <select id="status" name="status" required>
+                <option value="">Select Status</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+
+        <br>
+        <br>
+
+        {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+        <br>
+
+        <button type="submit" class="btn btn-primary">Create Trek</button>
+
+    </form>
