@@ -30,10 +30,12 @@ def register_user():
             flash("Passwords do not match. Please try again.")
             return redirect(url_for("register_user"))
         
-        if role is "staff":
+        if role == "staff":
             flash("Wait until admin approves your account.")
             new_user = User(username=username, email=email, password=password, role=role, is_blacklist=False, is_approved=False)
-            return redirect(url_for("loginr"))
+            db.session.add(new_user)
+            db.session.commit()
+            return redirect(url_for("login"))
 
         new_user = User(username=username, email=email, password=password, role=role, is_blacklist=False, is_approved=True)
 
@@ -53,6 +55,12 @@ def login():
         user = User.query.filter_by(email=email).first()
 
         if user and user.password == password:
+            if user.role == "admin":
+                session["user_id"] = user.id
+                session["email"] = user.email
+                session["role"] = user.role
+                flash("Login successful!")
+                return render_template("admin/admin_dashboard.html")
             if user.is_blacklist:
                 flash("Your account is blacklisted. Please contact support.")
                 return redirect(url_for("login"))
@@ -137,6 +145,90 @@ def dashboard():
 def view_trek_list():
     treks = Trek.query.all()
     return render_template("admin/trek_list.html", treks=treks)
+
+@app.route("/admin/edit_trek/<int:trek_id>", methods=["GET", "POST"])
+def edit_trek(trek_id):
+    
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if session.get("role") != "admin":
+        flash("Access denied. You do not have permission to edit this trek.")
+        return redirect(url_for("view_trek_list"))
+    trek = Trek.query.get_or_404(trek_id)
+
+    if request.method == "POST":
+            trek.trek_name = request.form.get("trek_name")
+            trek.location = request.form.get("location")
+            trek.difficulty = request.form.get("difficulty")
+            trek.duration = request.form.get("duration")
+            trek.available_slots = request.form.get("available_slots")
+            trek.assigned_staff_id = request.form.get("assigned_staff_id")
+            trek.status = request.form.get("status")
+            trek.start_date = datetime.strptime(request.form.get("start_date"), "%Y-%m-%d").date()
+            trek.end_date = datetime.strptime(request.form.get("end_date"), "%Y-%m-%d").date()
+            
+            db.session.commit()
+            flash("Trek updated successfully!")
+            return redirect(url_for("view_trek_list"))
+
+        # staff_members = User.query.filter_by(role="trekker_staff").all()
+        # ,staff_members=staff_members
+
+    return render_template("admin/edit_trek.html",trek=trek)
+
+@app.route("/admin/delete_trek/<int:trek_id>", methods=["POST"])
+def delete_trek(trek_id):
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if session.get("role") != "admin":
+        flash("Access denied. You do not have permission to delete this trek.")
+        return redirect(url_for("view_trek_list"))
+
+    trek = Trek.query.get_or_404(trek_id)
+    db.session.delete(trek)
+    db.session.commit()
+    flash("Trek deleted successfully!")
+    return redirect(url_for("view_trek_list"))
+
+@app.route("/admin/pending_staff")
+def pending_staff():
+
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "admin":
+        flash("Access denied.")
+        return redirect(url_for("dashboard"))
+
+    staff = User.query.filter_by(role="staff", is_approved=False).all()
+
+    return render_template("admin/pending_staff.html", staff=staff)
+
+@app.route("/admin/approve_staff/<int:user_id>", methods=["POST"])
+def approve_staff(user_id):
+    if session.get("role") != "admin":
+        flash("Access denied.")
+        return redirect(url_for("dashboard"))
+
+    user = User.query.get_or_404(user_id)
+    user.is_approved = True
+    db.session.commit()
+    flash("Staff approved successfully.")
+    return redirect(url_for("pending_staff"))
+
+@app.route("/admin/reject_staff/<int:user_id>", methods=["POST"])
+def reject_staff(user_id):
+    if session.get("role") != "admin":
+        flash("Access denied.")
+        return redirect(url_for("dashboard"))
+
+    user = User.query.get_or_404(user_id)
+    db.session.delete(user)
+    db.session.commit()
+    flash("Staff rejected and deleted successfully.")
+    return redirect(url_for("pending_staff"))
 
 if __name__ == "__main__":
     with app.app_context():

@@ -1,0 +1,94 @@
+<body>
+    <h2>Edit Trek</h2>
+    <form method="POST" action="{{ url_for('edit_trek', trek_id=trek.trek_id) }}">
+        <div>
+            <label for="trek_name">Trek Name:</label><br>
+            <input type="text" id="trek_name" name="trek_name" value="{{ trek.trek_name }}">
+        </div>
+
+        <br>
+
+        <div>
+            <label for="location">Location:</label><br>
+            <input type="text" id="location" name="location" value="{{ trek.location }}">
+        </div>
+
+        <br>
+
+        <div>
+            <label for="duration">Duration (in days):</label><br>
+            <input type="number" id="duration" name="duration" value="{{ trek.duration }}">
+        </div>
+
+        <br>
+
+        <div>
+            <label for="difficulty">Difficulty Level:</label><br>
+            <select id="difficulty" name="difficulty">
+                <option value="">Select Difficulty</option>
+                <option value="Easy" {% if trek.difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                <option value="Moderate" {% if trek.difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                <option value="Hard" {% if trek.difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+            </select>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="available_slots">Available Slots:</label><br>
+            <input type="number" id="available_slots" name="available_slots" value="{{ trek.available_slots }}">
+        </div>
+
+        <br>
+
+        <div>
+            <label for="start_date">Start Date:</label><br>
+            <input type="date" id="start_date" name="start_date" value="{{ trek.start_date }}">
+        </div>
+
+        <br>
+
+        <div>
+            <label for="end_date">End Date:</label><br>
+            <input type="date" id="end_date" name="end_date" value="{{ trek.end_date }}">
+        </div>
+
+        <br>
+
+        <div>
+            <label for="assigned_staff_id">Assigned Staff ID:</label><br>           
+            <select id="assigned_staff_id" name="assigned_staff_id">
+                <option value="">Select Staff</option>
+                {% for staff in staff_members %}
+                    <option value="{{ staff.id }}" {% if trek.assigned_staff_id == staff.id %}selected{% endif %}>{{ staff.username }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <br>
+        <div>
+            <label for="status">Status:</label><br>
+            <select id="status" name="status">
+                <option value="">Select Status</option>
+                <option value="pending" {% if trek.status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="approved" {% if trek.status == 'approved' %}selected{% endif %}>Approved</option>
+                <option value="open" {% if trek.status == 'open' %}selected{% endif %}>Open</option>
+                <option value="closed" {% if trek.status == 'closed' %}selected{% endif %}>Closed</option>
+                <option value="completed" {% if trek.status == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <br>
+        {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+        <br>
+
+        <button type="submit">Update Trek</button>
+    </form>
+</body>

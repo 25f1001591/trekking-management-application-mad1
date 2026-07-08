@@ -1,0 +1,24 @@
+<body>   
+    <h2>Pending Staff</h2>
+    <table border="1">
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Action</th>
+        </tr>
+
+        {% for person in staff %}
+        <tr>
+            <td>{{ person.username }}</td>
+            <td>{{ person.email }}</td>
+            <td><form action="{{ url_for('approve_staff', user_id=person.id) }}"method="POST">
+                <button type="submit">Approve</button></form>
+            </td>
+            <td><form action="{{ url_for('reject_staff', user_id=person.id) }}"method="POST" onsubmit="return confirm('Reject this staff member?')">
+                <button type="submit">Reject</button>
+            </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
