@@ -1,0 +1,28 @@
+<body>
+    <h2>Trek Details</h2>
+    <p><strong>Trek Name:</strong> {{ trek.trek_name }}</p>
+    <p><strong>Location:</strong> {{ trek.location }}</p>
+    <p><strong>Duration (in days):</strong> {{ trek.duration }}</p>
+    <p><strong>Difficulty Level:</strong> {{ trek.difficulty }}</p>
+    <form method="POST" action="{{ url_for('update_trek_details', trek_id=trek.trek_id) }}">
+        <div>
+            <label for="available_slots">Available Slots:</label><br>
+            <input type="number" id="available_slots" name="available_slots" value="{{ trek.available_slots }}">
+        </div>
+        <br>
+        <div>
+            <label for="status">Status:</label><br>
+            <select id="status" name="status">
+                <option value="">Select Status</option>
+                <option value="open" {% if trek.status == 'open' %}selected{% endif %}>Open</option>
+                <option value="closed" {% if trek.status == 'closed' %}selected{% endif %}>Closed</option>
+                <option value="completed" {% if trek.status == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+
+    <p><strong>Start Date:</strong> {{ trek.start_date }}</p>
+    <p><strong>End Date:</strong> {{ trek.end_date }}</p>
+    <p><strong>Assigned Staff ID:</strong> {{ trek.assigned_staff_id }}</p>
+    <button type="submit" onclick="return confirm('Are you sure you want to update this trek?')">Update Trek</button>
+    </form>
+</body> 

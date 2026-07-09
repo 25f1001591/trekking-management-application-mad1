@@ -1,0 +1,30 @@
+<body>
+    <h2> My Treks</h2>
+    <table border="1">
+        <tr>
+            <th>Trek Name</th>
+            <th>Location</th>
+            <th>Duration (in days)</th>
+            <th>Difficulty Level</th>
+            <th>Available Slots</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        
+        {% for trek in treks %}
+        <tr>
+            <td>{{ trek.trek_name }}</td>
+            <td>{{ trek.location }}</td>
+            <td>{{ trek.duration }}</td>
+            <td>{{ trek.difficulty }}</td>
+            <td>{{ trek.available_slots }}</td>
+            <td>{{ trek.start_date }}</td>
+            <td>{{ trek.end_date }}</td>
+            <td>{{ trek.status }}</td>
+            <td><button><a href="{{ url_for('manage_trek', trek_id=trek.trek_id) }}">Manage Trek</a></button></td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
