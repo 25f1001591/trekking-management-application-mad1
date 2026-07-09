@@ -61,12 +61,19 @@ def login():
                 session["role"] = user.role
                 flash("Login successful!")
                 return render_template("admin/admin_dashboard.html")
+            
             if user.is_blacklist:
                 flash("Your account is blacklisted. Please contact support.")
                 return redirect(url_for("login"))
             elif not user.is_approved:
                 flash("Your account is not approved yet. Please wait for approval.")
                 return redirect(url_for("login"))
+            elif user.role == "staff":
+                session["user_id"] = user.id
+                session["email"] = user.email
+                session["role"] = user.role
+                flash("Login successful!")
+                return render_template("Staff/staff_dashboard.html")
             else:
                 session["user_id"] = user.id
                 session["email"] = user.email
@@ -115,7 +122,8 @@ def create_trek():
 
         flash("Trek created successfully!")
         return redirect(url_for("view_trek_list"))
-    return render_template("admin/create_trek.html")
+    staff_members = User.query.filter_by(role="staff").all()
+    return render_template("admin/create_trek.html", staff_members=staff_members)
 
 @app.route("/dashboard")
 def dashboard():
@@ -172,10 +180,9 @@ def edit_trek(trek_id):
             flash("Trek updated successfully!")
             return redirect(url_for("view_trek_list"))
 
-        # staff_members = User.query.filter_by(role="trekker_staff").all()
-        # ,staff_members=staff_members
+    staff_members = User.query.filter_by(role="staff").all()
 
-    return render_template("admin/edit_trek.html",trek=trek)
+    return render_template("admin/edit_trek.html",trek=trek, staff_members=staff_members)
 
 @app.route("/admin/delete_trek/<int:trek_id>", methods=["POST"])
 def delete_trek(trek_id):
@@ -192,8 +199,8 @@ def delete_trek(trek_id):
     flash("Trek deleted successfully!")
     return redirect(url_for("view_trek_list"))
 
-@app.route("/admin/pending_staff")
-def pending_staff():
+@app.route("/admin/manage_staff")
+def manage_staff():
 
     if "user_id" not in session:
         return redirect(url_for("login"))
@@ -204,7 +211,64 @@ def pending_staff():
 
     staff = User.query.filter_by(role="staff", is_approved=False).all()
 
-    return render_template("admin/pending_staff.html", staff=staff)
+    return render_template("admin/manage_staff.html", staff=staff)
+
+@app.route("/admin/manage_users")
+def manage_users():
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "admin":
+        flash("Access denied.")
+        return redirect(url_for("dashboard"))
+
+    users = User.query.all()
+    return render_template("admin/manage_users.html", users=users)
+
+@app.route("/admin/blacklist_user/<int:user_id>", methods=["POST"])
+def blacklist_user(user_id):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "admin":
+        flash("Access denied.")
+        return redirect(url_for("dashboard"))
+
+    user = User.query.get_or_404(user_id)
+    user.is_blacklist = True
+    db.session.commit()
+    flash("User has been blacklisted.")
+    return redirect(url_for("manage_users"))
+
+@app.route("/admin/unblacklist_user/<int:user_id>", methods=["POST"])
+def unblacklist_user(user_id):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "admin":
+        flash("Access denied.")
+        return redirect(url_for("dashboard"))
+
+    user = User.query.get_or_404(user_id)
+    user.is_blacklist = False
+    db.session.commit()
+    flash("User has been removed from the blacklist.")
+    return redirect(url_for("manage_users"))
+
+@app.route("/admin/delete_user/<int:user_id>", methods=["POST"])
+def delete_user(user_id):
+    if "user_id" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "admin":
+        flash("Access denied.")
+        return redirect(url_for("dashboard"))
+
+    user = User.query.get_or_404(user_id)
+    db.session.delete(user)
+    db.session.commit()
+    flash("User has been deleted.")
+    return redirect(url_for("manage_users"))
 
 @app.route("/admin/approve_staff/<int:user_id>", methods=["POST"])
 def approve_staff(user_id):
@@ -229,6 +293,48 @@ def reject_staff(user_id):
     db.session.commit()
     flash("Staff rejected and deleted successfully.")
     return redirect(url_for("pending_staff"))
+
+@app.route("/staff/my_treks")
+def my_treks():
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if session.get("role") != "staff":
+        flash("Access denied. You do not have permission to view this page.")
+        return redirect(url_for("login"))
+
+    staff_id = session["user_id"]
+    treks = Trek.query.filter_by(assigned_staff_id=staff_id).all()
+    return render_template("Staff/my_treks.html", treks=treks)
+
+@app.route("/staff/manage_trek/<int:trek_id>")
+def manage_trek(trek_id):
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if session.get("role") != "staff":
+        flash("Access denied. You do not have permission to view this page.")
+        return redirect(url_for("login"))
+
+    trek = Trek.query.get_or_404(trek_id)
+    return render_template("Staff/trek_details.html", trek=trek)
+
+@app.route("/staff/update_trek_details/<int:trek_id>", methods=["POST"])
+def update_trek_details(trek_id):
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if session.get("role") != "staff":
+        flash("Access denied. You do not have permission to view this page.")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        trek = Trek.query.get_or_404(trek_id)
+        trek.status = request.form.get("status")
+        trek.available_slots = request.form.get("available_slots")
+        db.session.commit()
+        flash("Trek details updated successfully!")
+        return redirect(url_for("my_treks"))
 
 if __name__ == "__main__":
     with app.app_context():
