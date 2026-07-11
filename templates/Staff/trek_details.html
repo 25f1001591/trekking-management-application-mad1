@@ -25,4 +25,23 @@
     <p><strong>Assigned Staff ID:</strong> {{ trek.assigned_staff_id }}</p>
     <button type="submit" onclick="return confirm('Are you sure you want to update this trek?')">Update Trek</button>
     </form>
+
+    <h2>Participants</h2>
+    <table border="1">
+            <tr>
+                <th>Trekker Name</th>
+                <th>Email</th>
+                <th>Booking Date</th>
+                <th>Status</th>
+            </tr>
+        
+            {% for booking in bookings %}
+            <tr>
+                <td>{{ booking.user.username }}</td>
+                <td>{{ booking.user.email }}</td>
+                <td>{{ booking.booking.booking_date.date() }}</td>
+                <td>{{ booking.booking.status }}</td>
+            </tr>
+            {% endfor %}
+    </table>
 </body> 

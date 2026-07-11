@@ -1,0 +1,16 @@
+<body>
+    <h2>Booking Details</h2>
+    <p><strong>Booking ID:</strong> {{ booking.booking_id }}</p>
+    <p><strong>Trek Name:</strong> {{ trek.trek_name }}</p>
+    <p><strong>Location:</strong> {{ trek.location }}</p>
+    <p><strong>Duration (in days):</strong> {{ trek.duration }}</p>
+    <p><strong>Difficulty Level:</strong> {{ trek.difficulty }}</p>
+    <p><strong>Start Date:</strong> {{ trek.start_date }}</p>
+    <p><strong>End Date:</strong> {{ trek.end_date }}</p>
+    <p><strong>Booking Date:</strong> {{ booking.booking_date.strftime("%d-%m-%Y") }}</p>
+    <p><strong>Status:</strong>
+            {% if today > trek.end_date %}Completed
+            {% else %}Booked
+            {% endif %}</p>
+    
+</body>

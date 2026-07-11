@@ -1,0 +1,20 @@
+<body>
+    <h2>Trekker History</h2>
+    <table border="1">
+        <tr>
+            <th>Trek name </th>
+            <th>Start Date </th>
+            <th>End Date </th>
+            <th>Completed on </th>
+        </tr>
+
+        {% for booking in bookings %}
+        <tr>
+            <td>{{booking.trek.trek_name}}</td>
+            <td>{{booking.trek.start_date}}</td>
+            <td>{{booking.trek.end_date}}</td>
+            <td>{{booking.trek.end_date}}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
