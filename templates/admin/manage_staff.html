@@ -1,24 +1,33 @@
-<body>   
-    <h2>Manage Staff</h2>
-    <table border="1">
-        <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Action</th>
-        </tr>
+{% extends "layout.html" %}
 
-        {% for person in staff %}
+{% block title %}
+Browse Treks
+{% endblock %}
+
+{% block content %}
+    <h2>Pending Staff</h2>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-success">
+    Back
+    </a><br><br>
+    <table class="table">
+  <thead>
+    <tr>
+        <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for person in staff %}
         <tr>
-            <td>{{ person.username }}</td>
-            <td>{{ person.email }}</td>
-            <td><form action="{{ url_for('approve_staff', user_id=person.id) }}"method="POST">
-                <button type="submit">Approve</button></form>
-            </td>
-            <td><form action="{{ url_for('reject_staff', user_id=person.id) }}"method="POST" onsubmit="return confirm('Reject this staff member?')">
-                <button type="submit">Reject</button>
-            </form>
-            </td>
+            <td scope="row">{{ person.username }}</td>
+            <td scope="row">{{ person.email }}</td>
+            <td scope="row"><form action="{{ url_for('approve_staff', user_id=person.id) }}"method="POST">
+                <button type="submit" class="btn btn-primary">Approve</button></form></td>
+            <td scope="row"><form action="{{ url_for('reject_staff', user_id=person.id) }}"method="POST" onsubmit="return confirm('Reject this staff member?')">
+                <button type="submit" class="btn btn-danger">Reject</button></form></td>
         </tr>
         {% endfor %}
-    </table>
-</body>
+  </tbody>
+</table>
+{% endblock %}

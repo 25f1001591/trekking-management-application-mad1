@@ -1,36 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Login{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<header>
+    <nav class="navbar navbar-expand-lg navbar-light custom-navbar">
+    <div class="container-fluid">
+    <a class="navbar-brand" href="/">Trekking Management</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+</header>
+<body class="bg-light">
+    <div class="container mt-3">
 
-<body>
-
-    <h2>Login</h2>
-
-    <form action="/login" method="POST">
-
-        <div>
-            <label for="email">Email:</label><br>
-            <input type="email" id="email" name="email" required>
-        </div>
-
-        <br>
-
-        <div>
-            <label for="password">Password:</label><br>
-            <input type="password" id="password" name="password" required>
-        </div>
-        
-        <br> 
-        {% with messages = get_flashed_messages(with_categories=True) %}
+    {% with messages = get_flashed_messages() %}
         {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category }}">
+            {% for message in messages %}
+                <div class="alert alert-info alert-dismissible fade show">
                     {{ message }}
+                    <button class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             {% endfor %}
         {% endif %}
     {% endwith %}
-        <br>
+    
+<div class= "container">
+    <div class="row justify-content-center align-items-center vh-100">
+        <div class="col-md-5">
+            <div class="card login-card">
+                <div class="card-header text-black">
+                    <h4 class="mb-0 text-center">Login</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <br>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email"
+                                class="form-control"
+                                name="email"
+                                placeholder="Enter Email"
+                                required>
+                        </div>
+                        <br>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password"
+                                class="form-control"
+                                name="password"
+                                placeholder="Enter Password"
+                                required>
+                        </div>
+                        <br>
+                        <div class="form-group form-check ">
+                            <input type="checkbox"
+                                class="form-check-input"
+                                id="remember"
+                                name="remember">
+                            <label class="form-check-label" for="remember">
+                                Remember Me
+                            </label>
+                        </div>
+                        <br>
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Login
+                        </button>
+                    </form>
+                </div>
 
-        <button type="submit">Login</button>
-
-    </form>
+                <div class="card-footer text-center">
+                    Don't have an account?
+                    <a href="{{ url_for('register_user') }}">Register</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 </body>
+</html>

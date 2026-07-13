@@ -1,22 +1,65 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Browse Treks
+{% endblock %}
+
+{% block content %}
+    <h2>My Bookings</h2>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-success">
+    Back
+    </a><br><br>
+    
+    <div class="text-end">
+        <div class="dropdown">
+        <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" align="right">
+            filter
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('my_bookings', status='booked') }}">Booked</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('my_bookings', status='Started') }}">Started</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('my_bookings', status='Completed') }}">Completed</a></li>
+        </ul><br><br>
+    </div>
+</div>
+    <table class="table">
+  <thead>
+        <tr>
+            <th scope="col">Trek Name</th>
+            <th scope="col">Booking Date</th>
+            <th scope="col">Start Date</th>
+            <th scope="col">End Date</th>
+            <th scope="col">Status</th>
+        </tr>
+  </thead>
+  <tbody>
+    {% for booking in bookings %}
+        <tr>
+            <td scope="row">{{ booking.trek.trek_name }}</td>
+            <td scope="row">{{ booking.booking.booking_date.strftime('%d-%m-%Y') }}</td>
+            <td scope="row">{{ booking.trek.start_date }}</td>
+            <td scope="row">{{ booking.trek.end_date }}</td>
+            <td scope="row">{{ booking.booking.status }}</td>
+            <td scope="row"><a href="{{ url_for('view_booking_details', booking_id=booking.booking.booking_id) }}" class="btn btn-info">View Details</a></td>
+        </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+
+
+
+
 <body>
     <h2>My Bookings</h2>
     <table border="1">
         <tr>
-            <th>Trek Name</th>
-            <th>Booking Date</th>
-            <th>Start Date</th>
-            <th>End Date</th>
-            <th>Status</th>
+            <th scope="col">Trek Name</th>
+            <th scope="col">Booking Date</th>
+            <th scope="col">Start Date</th>
+            <th scope="col">End Date</th>
+            <th scope="col">Status</th>
         </tr>
-        {% for booking in bookings %}
-        <tr>
-            <td>{{ booking.trek.trek_name }}</td>
-            <td>{{ booking.booking.booking_date.strftime('%d-%m-%Y') }}</td>
-            <td>{{ booking.trek.start_date }}</td>
-            <td>{{ booking.trek.end_date }}</td>
-            <td>{{ booking.trek.status }}</td>
-            <td><button><a href="{{ url_for('view_booking_details', booking_id=booking.booking.booking_id) }}">View Details</a></button></td>
-        </tr>
-        {% endfor %}
+        
     </table>
 </body>

@@ -1,4 +1,5 @@
 from flask import Flask, flash, redirect, render_template, request, url_for, session
+from sqlalchemy import or_
 from database import db
 from models import Booking, User, Trek
 from datetime import datetime, date
@@ -18,6 +19,7 @@ def register_user():
     if request.method == "POST":
         username = request.form.get("username")
         email = request.form.get("email")
+        mobile = request.form.get("mobile")
         password = request.form.get("password")
         confirm_password = request.form.get("cpassword")
         role = request.form.get("role") 
@@ -32,12 +34,12 @@ def register_user():
         
         if role == "staff":
             flash("Wait until admin approves your account.")
-            new_user = User(username=username, email=email, password=password, role=role, is_blacklist=False, is_approved=False)
+            new_user = User(username=username, email=email, mobile=mobile, password=password, role=role, is_blacklist=False, is_approved=False)
             db.session.add(new_user)
             db.session.commit()
             return redirect(url_for("login"))
 
-        new_user = User(username=username, email=email, password=password, role=role, is_blacklist=False, is_approved=True)
+        new_user = User(username=username, email=email, mobile=mobile, password=password, role=role, is_blacklist=False, is_approved=True)
 
         db.session.add(new_user)
         db.session.commit()
@@ -127,18 +129,64 @@ def dashboard():
         return redirect(url_for("login"))
         
     if user.role == "trekker":
-        return render_template("trekker/trekker_dashboard.html")
+        return redirect(url_for("trekker_dashboard"))
     elif user.role == "admin":
-        return render_template("admin/admin_dashboard.html")
+        return redirect(url_for("admin_dashboard"))
     elif user.role == "staff":
-        return render_template("staff/staff_dashboard.html")
+        return redirect(url_for("staff_dashboard"))
     else:
         flash("Access denied. You do not have permission to view this page.")
         return redirect(url_for("login"))
+    
+@app.route("/trekker/trekker_dashboard")
+def trekker_dashboard():
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if session.get("role") != "trekker":
+        flash("Access denied. You do not have permission to view this page.")
+        return redirect(url_for("login"))
+    
+    user = User.query.filter_by(id=session["user_id"]).first()
+
+    return render_template("trekker/trekker_dashboard.html", user=user)
+
+@app.route("/admin/admin_dashboard")
+def admin_dashboard():
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if session.get("role") != "admin":
+        flash("Access denied. You do not have permission to view this page.")
+        return redirect(url_for("login"))
+    return render_template("admin/admin_dashboard.html")
+
+@app.route("/staff/staff_dashboard")
+def staff_dashboard():
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if session.get("role") != "staff":
+        flash("Access denied. You do not have permission to view this page.")
+        return redirect(url_for("login"))
+    
+    user = User.query.filter_by(id=session["user_id"]).first()
+
+    return render_template("Staff/staff_dashboard.html", user=user)
 
 @app.route("/admin/trek_list")
 def view_trek_list():
-    treks = Trek.query.all()
+    search = request.args.get("search")
+    if search:
+        treks = Trek.query.filter(
+            or_(
+                Trek.trek_name.ilike(f"%{search}%"),
+                Trek.location.ilike(f"%{search}%"),
+                Trek.difficulty.ilike(f"%{search}%")
+            )
+        ).all()
+    else:
+        treks = Trek.query.all()
     return render_template("admin/trek_list.html", treks=treks)
 
 @app.route("/admin/edit_trek/<int:trek_id>", methods=["GET", "POST"])
@@ -208,8 +256,15 @@ def manage_users():
     if session["role"] != "admin":
         flash("Access denied.")
         return redirect(url_for("dashboard"))
+    
+    is_blacklisted = request.args.get("is_blacklisted")
+    if is_blacklisted == "true":
+        users = User.query.filter_by(is_blacklist=True).all()
+    elif is_blacklisted == "false":
+        users = User.query.filter_by(is_blacklist=False).all()
+    else:
+        users = User.query.all()
 
-    users = User.query.all()
     return render_template("admin/manage_users.html", users=users)
 
 @app.route("/admin/blacklist_user/<int:user_id>", methods=["POST"])
@@ -289,9 +344,16 @@ def my_treks():
     if session.get("role") != "staff":
         flash("Access denied. You do not have permission to view this page.")
         return redirect(url_for("login"))
+    
+    status = request.args.get("status")
 
     staff_id = session.get("user_id")
     treks = Trek.query.filter_by(assigned_staff_id=staff_id).all()
+    if status == "all":
+        treks = Trek.query.filter_by(assigned_staff_id=staff_id).all()
+    elif status:
+        treks = [trek for trek in treks if trek.status == status]
+
     return render_template("Staff/my_treks.html", treks=treks)
 
 @app.route("/staff/manage_trek/<int:trek_id>")
@@ -335,6 +397,46 @@ def update_trek_details(trek_id):
         flash("Trek details updated successfully!")
         return redirect(url_for("my_treks"))
 
+@app.route("/staff/start_bookings/<int:trek_id>", methods=["POST"])
+def start_bookings(trek_id):
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+
+    if session.get("role") != "staff":
+        flash("Access denied.")
+        return redirect(url_for("login"))
+
+    bookings = Booking.query.filter_by(trek_id=trek_id).all()
+
+    for booking in bookings:
+        booking.status = "Started"
+
+    db.session.commit()
+
+    flash("All participants marked as Started.")
+    return redirect(url_for("manage_trek", trek_id=trek_id))
+
+@app.route("/staff/complete_bookings/<int:trek_id>", methods=["POST"])
+def complete_bookings(trek_id):
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+
+    if session.get("role") != "staff":
+        flash("Access denied.")
+        return redirect(url_for("login"))
+
+    bookings = Booking.query.filter_by(trek_id=trek_id).all()
+
+    for booking in bookings:
+        booking.status = "Completed"
+
+    db.session.commit()
+
+    flash("All participants marked as Completed.")
+    return redirect(url_for("manage_trek", trek_id=trek_id))
+
 @app.route("/trekker/browse_treks")
 def browse_treks():
     if "user_id" not in session:
@@ -344,7 +446,18 @@ def browse_treks():
         flash("Access denied. You do not have permission to view this page.")
         return redirect(url_for("login"))
 
-    treks = Trek.query.all()
+    search = request.args.get("search")
+
+    if search:
+        treks = Trek.query.filter(
+            or_(
+                Trek.trek_name.ilike(f"%{search}%"),
+                Trek.location.ilike(f"%{search}%"),
+                Trek.difficulty.ilike(f"%{search}%")
+            )
+        ).all()
+    else:
+        treks = Trek.query.all()
     return render_template("trekker/browse_treks.html", treks=treks)
 
 @app.route("/trekker/view_trek_details/<int:trek_id>")
@@ -398,7 +511,11 @@ def my_bookings():
         flash("Access denied. You do not have permission to view this page.")
         return redirect(url_for("login"))
 
+    status = request.args.get("status")
     bookings = Booking.query.filter_by(user_id=session["user_id"]).all()
+    if status:
+        bookings = [booking for booking in bookings if booking.status == status]
+
     trek_ids = [booking.trek_id for booking in bookings]
     treks = Trek.query.filter(Trek.trek_id.in_(trek_ids)).all()
     trek_dict = {trek.trek_id: trek for trek in treks}
@@ -433,7 +550,7 @@ def trekker_history():
     if session.get("role") != "trekker":
         flash("Access denied. You do not have permission to view this page.")
         return redirect(url_for("login"))
-
+    
     bookings = Booking.query.filter_by(user_id=session["user_id"]).all()
     trek_ids = [booking.trek_id for booking in bookings]
     treks = Trek.query.filter(Trek.trek_id.in_(trek_ids)).all()
@@ -447,6 +564,42 @@ def trekker_history():
                 "trek": trek
             })
     return render_template("trekker/trekker_history.html", bookings=bookings_with_trek_details)
+
+@app.route("/trekker/profile")
+def view_profile():
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    
+    user = User.query.filter_by(id = session["user_id"]).first()
+    return render_template("profile.html", user = user)
+
+@app.route("/trekker/edit_profile", methods=["GET", "POST"])
+def edit_profile():
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    
+    user = User.query.filter_by(id = session["user_id"]).first()
+
+    if request.method == "POST":
+        user.username = request.form.get("username")
+        user.email = request.form.get("email")
+        user.mobile = request.form.get("mobile")
+        password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password")
+
+        if password:
+            if password != confirm_password:
+                flash("Passwords do not match. Please try again.")
+                return redirect(url_for("edit_profile"))
+            user.password = password
+        
+        db.session.commit()
+        flash("Profile updated successfully!")
+        return redirect(url_for("view_profile"))
+
+    return render_template("edit_profile.html", user=user)
 
 if __name__ == "__main__":
     with app.app_context():

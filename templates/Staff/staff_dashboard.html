@@ -1,1 +1,10 @@
-<a href="{{ url_for('my_treks') }}">My Treks</a>
+{% extends "layout.html" %}
+
+{% block title %}
+Staff Dasboard
+{% endblock %}
+
+{% block content %}
+    <h2>Welcome to staff dashboard {{ user.username }}!</h2>
+
+{% endblock %}

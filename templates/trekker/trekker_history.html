@@ -1,20 +1,33 @@
-<body>
-    <h2>Trekker History</h2>
-    <table border="1">
-        <tr>
-            <th>Trek name </th>
-            <th>Start Date </th>
-            <th>End Date </th>
-            <th>Completed on </th>
-        </tr>
+{% extends "layout.html" %}
 
-        {% for booking in bookings %}
+{% block title %}
+Trek History
+{% endblock %}
+
+{% block content %}
+    <h2>History</h2>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-success">
+    Back
+    </a><br><br>
+    
+    <table class="table">
+  <thead>
         <tr>
-            <td>{{booking.trek.trek_name}}</td>
-            <td>{{booking.trek.start_date}}</td>
-            <td>{{booking.trek.end_date}}</td>
-            <td>{{booking.trek.end_date}}</td>
+            <th scope="col">Trek name </th>
+            <th scope="col">Start Date </th>
+            <th scope="col">End Date </th>
+            <th scope="col">Completed on </th>
+        </tr>
+  </thead>
+  <tbody>
+    {% for booking in bookings %}
+        <tr>
+            <td scope="row">{{booking.trek.trek_name}}</td>
+            <td scope="row">{{booking.trek.start_date}}</td>
+            <td scope="row">{{booking.trek.end_date}}</td>
+            <td scope="row">{{booking.trek.end_date}}</td>
         </tr>
         {% endfor %}
-    </table>
-</body>
+  </tbody>
+</table>
+{% endblock %}

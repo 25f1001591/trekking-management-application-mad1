@@ -1,8 +1,127 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Trekker Dasboard
+{% endblock %}
+
+{% block content %}
+    <div class="container mt-5">
+            <div class="card cta-card">
+                <div class="card-body">
+                    <h2 class="mb-4">Trek Details</h2>
+                        <form method="POST" action="{{ url_for('create_trek') }}">
+                            <div class="row">
+                                <div class="col-md-6">
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Trek Name</label>
+                                        <input type="text"
+                                            class="form-control"
+                                            name="trek_name"
+                                            required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Location</label>
+                                        <input type="text"
+                                            class="form-control"
+                                            name="location"
+                                            required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Duration (Days)</label>
+                                        <input type="number"
+                                            class="form-control"
+                                            name="duration"
+                                            required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Difficulty</label>
+                                        <select class="form-select" name="difficulty" required>
+                                            <option value="">Select Difficulty</option>
+                                            <option value="Easy">Easy</option>
+                                            <option value="Moderate">Moderate</option>
+                                            <option value="Hard">Hard</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Available Slots</label>
+                                        <input type="number"
+                                            class="form-control"
+                                            name="available_slots"
+                                            required>
+                                    </div>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Start Date</label>
+                                        <input type="date"
+                                            class="form-control"
+                                            name="start_date"
+                                            required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">End Date</label>
+                                        <input type="date"
+                                            class="form-control"
+                                            name="end_date"
+                                            required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Assign Staff</label>
+                                        <select class="form-select" name="assigned_staff_id">
+                                            <option value="">Select Staff</option>
+
+                                            {% for staff in staff_members %}
+                                                <option value="{{ staff.id }}">
+                                                    {{ staff.username }}
+                                                </option>
+                                            {% endfor %}
+
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Status</label>
+
+                                        <select class="form-select" name="status" required>
+                                            <option value="">Select Status</option>
+                                            <option value="pending">Pending</option>
+                                            <option value="approved">Approved</option>
+                                            <option value="open">Open</option>
+                                            <option value="closed">Closed</option>
+                                            <option value="completed">Completed</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary px-5">
+                                Create Trek
+                            </button>
+                        </div>
+                    </form>
+                    <br><br>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-success">Back</a>
+                </div>
+            </div>
+    </div>
+{% endblock %}
+
+
 <body>
     <h2>Create a Trek</h2>
 
     <form action="/admin/create_trek" method="POST">
-
         <div>
             <label for="trek_name">Trek Name:</label><br>
             <input type="text" id="trek_name" name="trek_name" required>
@@ -80,17 +199,6 @@
         </div>
 
         <br>
-        <br>
-
-        {% with messages = get_flashed_messages(with_categories=True) %}
-        {% if messages %}
-            {% for category, message in messages %}
-                <div class="alert alert-{{ category }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
         <br>
 
         <button type="submit" class="btn btn-primary">Create Trek</button>

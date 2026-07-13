@@ -1,47 +1,131 @@
-<body>
-    <h2>Trek Details</h2>
-    <p><strong>Trek Name:</strong> {{ trek.trek_name }}</p>
-    <p><strong>Location:</strong> {{ trek.location }}</p>
-    <p><strong>Duration (in days):</strong> {{ trek.duration }}</p>
-    <p><strong>Difficulty Level:</strong> {{ trek.difficulty }}</p>
-    <form method="POST" action="{{ url_for('update_trek_details', trek_id=trek.trek_id) }}">
-        <div>
-            <label for="available_slots">Available Slots:</label><br>
-            <input type="number" id="available_slots" name="available_slots" value="{{ trek.available_slots }}">
-        </div>
-        <br>
-        <div>
-            <label for="status">Status:</label><br>
-            <select id="status" name="status">
-                <option value="">Select Status</option>
-                <option value="open" {% if trek.status == 'open' %}selected{% endif %}>Open</option>
-                <option value="closed" {% if trek.status == 'closed' %}selected{% endif %}>Closed</option>
-                <option value="completed" {% if trek.status == 'completed' %}selected{% endif %}>Completed</option>
-            </select>
-        </div>
+{% extends "layout.html" %}
 
-    <p><strong>Start Date:</strong> {{ trek.start_date }}</p>
-    <p><strong>End Date:</strong> {{ trek.end_date }}</p>
-    <p><strong>Assigned Staff ID:</strong> {{ trek.assigned_staff_id }}</p>
-    <button type="submit" onclick="return confirm('Are you sure you want to update this trek?')">Update Trek</button>
+{% block title %}
+Browse Treks
+{% endblock %}
+
+{% block content %}
+    <a href="{{ url_for('dashboard') }}" class="btn btn-success">
+    Back</a>
+    
+    <div class="container mt-5">
+                <div class="card ustd-card">
+                    <div class="card-body">
+                        <h2 class="mb-4">Trek Details</h2>
+                            <form method="POST" action="{{ url_for('update_trek_details', trek_id=trek.trek_id) }}">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Trek Name</strong></label>
+                                            <input type="text" class="form-control"
+                                                value="{{ trek.trek_name }}" readonly>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Location</strong></label>
+                                            <input type="text" class="form-control"
+                                                value="{{ trek.location }}" readonly>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Duration</strong></label>
+                                            <input type="text" class="form-control"
+                                                value="{{ trek.duration }} Day(s)" readonly>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Difficulty</strong></label>
+                                            <input type="text" class="form-control"
+                                                value="{{ trek.difficulty }}" readonly>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Start Date</strong></label>
+                                            <input type="text"
+                                                class="form-control"
+                                                value="{{ trek.start_date }}"
+                                                readonly>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>End Date</strong></label>
+                                            <input type="text"
+                                                class="form-control"
+                                                value="{{ trek.end_date }}"
+                                                readonly>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Available Slots</strong></label>
+                                            <input type="number"
+                                                class="form-control"
+                                                name="available_slots"
+                                                value="{{ trek.available_slots }}">
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Status</strong></label>
+
+                                            <select class="form-select" name="status">
+                                                <option value="open"
+                                                    {% if trek.status=="open" %}selected{% endif %}>
+                                                    Open
+                                                </option>
+
+                                                <option value="closed"
+                                                    {% if trek.status=="closed" %}selected{% endif %}>
+                                                    Closed
+                                                </option>
+
+                                                <option value="completed"
+                                                    {% if trek.status=="completed" %}selected{% endif %}>
+                                                    Completed
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+        <div class="text-center mt-3">
+            <button class="btn btn-success">
+                Update Trek
+            </button>
+        </div>
     </form>
 
+    <form action="{{ url_for('start_bookings', trek_id=trek.trek_id) }}" method="POST">
+        <button class="btn btn-outline-danger">Mark All as Started</button>
+    </form>
+
+    <form action="{{ url_for('complete_bookings', trek_id=trek.trek_id) }}"method="POST">
+    <button class="btn btn-primary">Mark as Completed</button>
+    </form>
+    
+    <br><br><br><br><br>
+
     <h2>Participants</h2>
-    <table border="1">
+    <table class="table">
+    <thead>
             <tr>
-                <th>Trekker Name</th>
-                <th>Email</th>
-                <th>Booking Date</th>
-                <th>Status</th>
+                <th scope="col">Booking ID</th>
+                <th scope="col">Trekker Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Booking Date</th>
+                <th scope="col">Status</th>
             </tr>
-        
-            {% for booking in bookings %}
-            <tr>
-                <td>{{ booking.user.username }}</td>
-                <td>{{ booking.user.email }}</td>
-                <td>{{ booking.booking.booking_date.date() }}</td>
-                <td>{{ booking.booking.status }}</td>
-            </tr>
-            {% endfor %}
+    </thead>
+    <tbody>
+        {% for booking in bookings %}
+                <tr>
+                    <td scope="row">{{ booking.booking.booking_id }}</td>
+                    <td scope="row">{{ booking.user.username }}</td>
+                    <td scope="row">{{ booking.user.email }}</td>
+                    <td scope="row">{{ booking.booking.booking_date.date() }}</td>
+                    <td scope="row">{{ booking.booking.status }}</td>
+                </tr>
+                {% endfor %}
+    </tbody>
     </table>
-</body> 
+{% endblock %}

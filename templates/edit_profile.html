@@ -1,0 +1,97 @@
+{% extends "layout.html" %}
+
+{% block title %}
+My Profile
+{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('dashboard') }}" class="btn btn-success">
+    Back
+</a>
+
+<div class="container mt-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-6">
+
+            <div class="card lr-card">
+
+                <div class="card-header">
+                    <h4 class="text-center mb-0">My Profile</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST" action="{{ url_for('edit_profile') }}">
+
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="username"
+                                   value="{{ user.username }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email"
+                                   class="form-control"
+                                   name="email"
+                                   value="{{ user.email }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="mobile"
+                                   value="{{ user.mobile }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Role</label>
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ user.role }}"
+                                   readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Password (leave blank to keep current password)</label>
+                            <input type="password"
+                                   class="form-control"
+                                   name="password"
+                                   placeholder="Enter new password">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password"
+                                   class="form-control"
+                                   name="confirm_password"
+                                   placeholder="Confirm new password">
+                        </div>
+
+
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Update Profile
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

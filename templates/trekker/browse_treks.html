@@ -1,33 +1,46 @@
-<body>
-    <h2>Available Treks</h2>
-    <table border="1">
-        <tr>
-            <th>Trek Name</th>
-            <th>Location</th>
-            <th>Duration (in days)</th>
-            <th>Difficulty Level</th>
-            <th>Available Slots</th>
-            <th>Start Date</th>
-            <th>End Date</th>
-            <th>Status</th>
-        </tr>
+{% extends "layout.html" %}
 
-        {% for trek in treks %}
+{% block title %}
+Browse Treks
+{% endblock %}
+
+{% block content %}
+    <h2>Available Treks</h2>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-success">
+    Back
+    </a><br><br>
+
+    <form class="d-flex" role="search" method="GET" action="{{ url_for('browse_treks') }}">
+      <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search" name="search"/>
+      <button class="btn btn-outline-success" type="submit">Search</button>
+    </form><br>
+
+    <table class="table">
+  <thead>
+    <tr>
+        <th scope="col">Trek Name</th>
+        <th scope="col">Location</th>
+        <th scope="col">Duration (in days)</th>
+        <th scope="col">Difficulty Level</th>
+        <th scope="col">Available Slots</th>
+        <th scope="col">Start Date</th>
+        <th scope="col">End Date</th>
+        <th scope="col">Status</th>
+  </thead>
+  <tbody>
+    {% for trek in treks %}
         <tr>
-            <td>{{ trek.trek_name }}</td>
-            <td>{{ trek.location }}</td>
-            <td>{{ trek.duration }}</td>
-            <td>{{ trek.difficulty }}</td>
-            <td>{{ trek.available_slots }}</td>
-            <td>{{ trek.start_date }}</td>
-            <td>{{ trek.end_date }}</td>
-            <td>{{ trek.status }}</td>
-            <td><button><a href="{{ url_for('view_trek_details', trek_id=trek.trek_id) }}">Book Trek</a></button></td>
+            <td scope="row">{{ trek.trek_name }}</td>
+            <td scope="row">{{ trek.location }}</td>
+            <td scope="row">{{ trek.duration }}</td>
+            <td scope="row">{{ trek.difficulty }}</td>
+            <td scope="row">{{ trek.available_slots }}</td>
+            <td scope="row">{{ trek.start_date }}</td>
+            <td scope="row">{{ trek.end_date }}</td>
+            <td scope="row">{{ trek.status }}</td>
+            <td><a href="{{ url_for('view_trek_details', trek_id=trek.trek_id) }}" class="btn btn-primary">Book Trek</a></td>
         </tr>
         {% endfor %}
-        {% with messages = get_flashed_messages() %}
-            {% for message in messages %}
-                <p>{{ message }}</p>
-            {% endfor %}
-        {% endwith %} 
-</body>
+  </tbody>
+</table>
+{% endblock %}
