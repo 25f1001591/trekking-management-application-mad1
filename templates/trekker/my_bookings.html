@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 
 {% block title %}
-Browse Treks
+My Bookings
 {% endblock %}
 
 {% block content %}
@@ -19,6 +19,7 @@ Browse Treks
             <li><a class="dropdown-item" href="{{ url_for('my_bookings', status='booked') }}">Booked</a></li>
             <li><a class="dropdown-item" href="{{ url_for('my_bookings', status='Started') }}">Started</a></li>
             <li><a class="dropdown-item" href="{{ url_for('my_bookings', status='Completed') }}">Completed</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('my_bookings', status='cancelled') }}">Cancelled</a></li>
         </ul><br><br>
     </div>
 </div>
@@ -41,6 +42,9 @@ Browse Treks
             <td scope="row">{{ booking.trek.end_date }}</td>
             <td scope="row">{{ booking.booking.status }}</td>
             <td scope="row"><a href="{{ url_for('view_booking_details', booking_id=booking.booking.booking_id) }}" class="btn btn-info">View Details</a></td>
+            <td scope="row"><form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.booking.booking_id) }}">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this booking?')">
+                    Cancel Booking</button></form></td>
         </tr>
     {% endfor %}
   </tbody>

@@ -322,7 +322,7 @@ def approve_staff(user_id):
     user.is_approved = True
     db.session.commit()
     flash("Staff approved successfully.")
-    return redirect(url_for("pending_staff"))
+    return redirect(url_for("manage_staff"))
 
 @app.route("/admin/reject_staff/<int:user_id>", methods=["POST"])
 def reject_staff(user_id):
@@ -541,6 +541,29 @@ def view_booking_details(booking_id):
     booking = Booking.query.get_or_404(booking_id)
     trek = Trek.query.get_or_404(booking.trek_id)
     return render_template("trekker/booked_details.html", booking=booking, trek=trek, today=date.today())
+
+@app.route("/trekker/cancel_booking/<int:booking_id>", methods=["POST"])
+def cancel_booking(booking_id):
+    if "user_id" not in session:
+        flash("Please login first.")
+        return redirect(url_for("login"))
+    if session.get("role") != "trekker":
+        flash("Access denied. You do not have permission to view this page.")
+        return redirect(url_for("login"))
+
+    booking = Booking.query.filter_by(booking_id=booking_id, user_id=session["user_id"]).first_or_404()
+    trek = Trek.query.get_or_404(booking.trek_id)
+
+    if trek.start_date <= date.today():
+        flash("Cannot cancel booking for a trek that has already started or completed.")
+        return redirect(url_for("my_bookings"))
+    
+    booking.status = "cancelled"
+    trek.available_slots += 1
+
+    db.session.commit()
+    flash("Booking cancelled successfully!")
+    return redirect(url_for("my_bookings"))
 
 @app.route("/trekker/trekker_history")
 def trekker_history():
